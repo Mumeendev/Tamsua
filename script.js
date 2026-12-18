@@ -14,9 +14,15 @@ function showPage(pageId) {
 
   document.querySelectorAll(".nav a[data-page]").forEach(link => {
     link.classList.toggle("active", link.dataset.page === target.id);
+    if (link.dataset.page === target.id) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
   });
 
   mainNav.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
   menuToggle.setAttribute("aria-label", "Open navigation");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -51,6 +57,7 @@ loadPageFromHash();
 // Mobile navigation
 menuToggle.addEventListener("click", () => {
   const isOpen = mainNav.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
   menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
   menuToggle.textContent = isOpen ? "×" : "☰";
 });

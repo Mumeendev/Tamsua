@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: tamsua-gallery
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: UPLOAD_USERNAME
+        sync: false
+      - key: UPLOAD_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

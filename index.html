@@ -31,6 +31,8 @@
       <a href="#about" data-page="about">About</a>
       <a href="#services" data-page="services">Services</a>
       <a href="#projects" data-page="projects">Projects</a>
+      <a href="#gallery" data-page="gallery">Gallery</a>
+      <button class="nav-cta upload-access-button" id="openUploadLogin" type="button">Upload media</button>
       <a href="#contact" data-page="contact" class="nav-cta">Get in touch ↗</a>
     </nav>
   </header>
@@ -207,6 +209,32 @@
       <div class="note-box"><strong>Looking for a business partner?</strong><p>We welcome inquiries about potential projects, supply requirements, and business collaborations.</p><a href="#contact" data-page="contact">Discuss your project ↗</a></div>
     </section>
 
+    <!-- MINING AND CONSTRUCTION MEDIA GALLERY -->
+    <section class="page" id="gallery">
+      <div class="page-hero">
+        <div class="eyebrow"><span></span> MINING &amp; CONSTRUCTION</div>
+        <h1>Work in the<br><em>field.</em></h1>
+        <p>Explore photos and videos from our mining and construction work, organized into five spaces for each area.</p>
+      </div>
+      <div class="gallery-content">
+        <section class="gallery-category" aria-labelledby="miningGalleryTitle">
+          <div class="section-heading">
+            <div><div class="eyebrow"><span></span> MINING</div><h2 id="miningGalleryTitle">Mining gallery</h2></div>
+            <p>Five spaces for mining photos and videos.</p>
+          </div>
+          <div class="gallery-space-grid" id="miningGallery"></div>
+        </section>
+        <section class="gallery-category" aria-labelledby="constructionGalleryTitle">
+          <div class="section-heading">
+            <div><div class="eyebrow"><span></span> CONSTRUCTION</div><h2 id="constructionGalleryTitle">Construction gallery</h2></div>
+            <p>Five spaces for construction photos and videos.</p>
+          </div>
+          <div class="gallery-space-grid" id="constructionGallery"></div>
+        </section>
+        <p class="gallery-status" id="galleryStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
     <!-- CONTACT PAGE -->
     <section class="page" id="contact">
       <div class="page-hero">
@@ -270,6 +298,56 @@
       <p>Choose your preferred way to send a message.</p>
       <a class="btn btn-primary modal-option" href="https://wa.me/2348051502474?text=Hello%20Tamsua%20Integrated%20Services%20Limited%2C%20I%20would%20like%20to%20make%20an%20inquiry." target="_blank" rel="noopener">☏ Message via WhatsApp ↗</a>
       <a class="btn btn-outline modal-option" href="#contact" data-page="contact" data-close="quickModal">✉ Use contact form</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loginModal" aria-hidden="true">
+    <div class="modal upload-modal">
+      <button class="modal-close" data-close="loginModal" aria-label="Close sign-in">×</button>
+      <div class="modal-icon" aria-hidden="true">↑</div>
+      <div class="eyebrow"><span></span> MEDIA UPLOAD</div>
+      <h2>Sign in to contribute</h2>
+      <p>Authorized contributors can add mining and construction photos or videos.</p>
+      <form id="loginForm" class="gallery-form">
+        <label for="uploadUsername">Username</label>
+        <input id="uploadUsername" name="username" type="text" autocomplete="username" required>
+        <label for="uploadPassword">Password</label>
+        <input id="uploadPassword" name="password" type="password" autocomplete="current-password" required>
+        <p class="form-status" id="loginStatus" role="status" aria-live="polite"></p>
+        <button class="btn btn-primary" id="loginSubmit" type="submit">Sign in</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="uploadModal" aria-hidden="true">
+    <div class="modal upload-modal">
+      <button class="modal-close" data-close="uploadModal" aria-label="Close upload form">×</button>
+      <div class="modal-icon" aria-hidden="true">↑</div>
+      <div class="eyebrow"><span></span> SHARE AN UPDATE</div>
+      <h2>Add a photo or video</h2>
+      <p>Choose a gallery space and add a caption for your upload.</p>
+      <form id="uploadForm" class="gallery-form">
+        <label for="uploadCategory">Gallery</label>
+        <select id="uploadCategory" name="category" required>
+          <option value="mining">Mining</option>
+          <option value="construction">Construction</option>
+        </select>
+        <label for="uploadSlot">Space</label>
+        <select id="uploadSlot" name="slot" required>
+          <option value="1">Space 1</option>
+          <option value="2">Space 2</option>
+          <option value="3">Space 3</option>
+          <option value="4">Space 4</option>
+          <option value="5">Space 5</option>
+        </select>
+        <label for="uploadCaption">Caption</label>
+        <textarea id="uploadCaption" name="caption" rows="3" maxlength="500" required></textarea>
+        <label for="uploadFile">Photo or video (up to 50 MB)</label>
+        <input id="uploadFile" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required>
+        <p class="form-status" id="uploadStatus" role="status" aria-live="polite"></p>
+        <button class="btn btn-primary" id="uploadSubmit" type="submit">Upload media</button>
+        <button class="btn btn-outline logout-button" id="logoutButton" type="button">Sign out</button>
+      </form>
     </div>
   </div>
 

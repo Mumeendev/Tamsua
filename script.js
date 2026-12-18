@@ -110,6 +110,192 @@ document.getElementById("quickContact").addEventListener("click", () => {
   openModal("quickModal");
 });
 
+// Shared mining and construction gallery
+let isGalleryAuthenticated = false;
+const loginForm = document.getElementById("loginForm");
+const loginStatus = document.getElementById("loginStatus");
+const loginSubmit = document.getElementById("loginSubmit");
+const uploadForm = document.getElementById("uploadForm");
+const uploadStatus = document.getElementById("uploadStatus");
+const uploadSubmit = document.getElementById("uploadSubmit");
+
+function setFormStatus(element, message, isError) {
+  element.textContent = message;
+  element.classList.toggle("error", Boolean(isError));
+}
+
+async function getApiResult(response) {
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error || "The request could not be completed. Please try again.");
+  }
+  return result;
+}
+
+function openGalleryUpload() {
+  if (isGalleryAuthenticated) {
+    openModal("uploadModal");
+  } else {
+    openModal("loginModal");
+    document.getElementById("uploadUsername").focus();
+  }
+}
+
+document.getElementById("openUploadLogin").addEventListener("click", openGalleryUpload);
+
+function createGallerySpaces(category, containerId) {
+  const container = document.getElementById(containerId);
+  for (let slot = 1; slot <= 5; slot += 1) {
+    const card = document.createElement("article");
+    card.className = "gallery-space";
+    card.dataset.category = category;
+    card.dataset.slot = String(slot);
+
+    const heading = document.createElement("h3");
+    heading.textContent = `${category === "mining" ? "Mining" : "Construction"} space ${slot}`;
+
+    const items = document.createElement("div");
+    items.className = "gallery-space-items";
+    card.append(heading, items);
+    container.append(card);
+  }
+}
+
+createGallerySpaces("mining", "miningGallery");
+createGallerySpaces("construction", "constructionGallery");
+
+function renderGalleryItems(items) {
+  document.querySelectorAll(".gallery-space").forEach(space => {
+    const matchingItems = items.filter(item =>
+      item.category === space.dataset.category &&
+      String(item.slot) === space.dataset.slot
+    );
+    const content = space.querySelector(".gallery-space-items");
+    content.replaceChildren();
+
+    if (matchingItems.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "gallery-empty";
+      empty.textContent = "No photos or videos yet.";
+      content.append(empty);
+      return;
+    }
+
+    matchingItems.forEach(item => {
+      const mediaCard = document.createElement("article");
+      mediaCard.className = "gallery-item";
+      const media = document.createElement(item.resource_type === "video" ? "video" : "img");
+      media.src = item.media_url;
+
+      if (item.resource_type === "video") {
+        media.controls = true;
+        media.preload = "metadata";
+        media.playsInline = true;
+      } else {
+        media.loading = "lazy";
+        media.alt = item.caption || "Gallery photo";
+      }
+
+      const caption = document.createElement("p");
+      caption.className = "gallery-caption";
+      caption.textContent = item.caption;
+      const date = document.createElement("p");
+      date.className = "gallery-date";
+      date.textContent = new Date(item.created_at).toLocaleDateString();
+      mediaCard.append(media, caption, date);
+      content.append(mediaCard);
+    });
+  });
+}
+
+async function loadGallery() {
+  const status = document.getElementById("galleryStatus");
+  try {
+    const result = await getApiResult(await fetch("/api/media", { cache: "no-store" }));
+    renderGalleryItems(result.media);
+    setFormStatus(status, "", false);
+  } catch (error) {
+    setFormStatus(status, error.message, true);
+  }
+}
+
+loadGallery();
+
+fetch("/api/session", { cache: "no-store" })
+  .then(response => {
+    isGalleryAuthenticated = response.ok;
+  })
+  .catch(() => {
+    isGalleryAuthenticated = false;
+  });
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  loginSubmit.disabled = true;
+  loginSubmit.textContent = "Signing in...";
+  setFormStatus(loginStatus, "", false);
+
+  try {
+    await getApiResult(await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: loginForm.elements.username.value,
+        password: loginForm.elements.password.value
+      })
+    }));
+    isGalleryAuthenticated = true;
+    loginForm.reset();
+    closeModal("loginModal");
+    openModal("uploadModal");
+  } catch (error) {
+    setFormStatus(loginStatus, error.message, true);
+  } finally {
+    loginSubmit.disabled = false;
+    loginSubmit.textContent = "Sign in";
+  }
+});
+
+uploadForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  uploadSubmit.disabled = true;
+  uploadSubmit.textContent = "Uploading...";
+  setFormStatus(uploadStatus, "", false);
+
+  try {
+    const result = await getApiResult(await fetch("/api/media", {
+      method: "POST",
+      body: new FormData(uploadForm)
+    }));
+    uploadForm.reset();
+    await loadGallery();
+    setFormStatus(uploadStatus, "Your media has been added to the gallery.", false);
+    document.getElementById("uploadCategory").value = result.media.category;
+    document.getElementById("uploadSlot").value = String(result.media.slot);
+  } catch (error) {
+    if (error.message === "Please sign in to upload media.") {
+      isGalleryAuthenticated = false;
+      closeModal("uploadModal");
+      openModal("loginModal");
+    } else {
+      setFormStatus(uploadStatus, error.message, true);
+    }
+  } finally {
+    uploadSubmit.disabled = false;
+    uploadSubmit.textContent = "Upload media";
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  try {
+    await getApiResult(await fetch("/api/logout", { method: "POST" }));
+    isGalleryAuthenticated = false;
+    closeModal("uploadModal");
+  } catch (error) {
+    setFormStatus(uploadStatus, error.message, true);
+  }
+});
+
 // Prevent popup contact links from leaving the correct page.
 document.querySelectorAll('[data-close="welcomeModal"], [data-close="quickModal"]').forEach(link => {
   link.addEventListener("click", event => {
